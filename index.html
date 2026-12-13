@@ -248,7 +248,7 @@ body.view-map .dash{display:none}
 
 <header class="top">
   <img class="logo" src="img/logo.png" alt="Charles William London Property Investment" width="65" height="42">
-  <div class="title">儿童乐园选址 · 12 月新一轮<small>Embassy Gardens 周边 + 西南 / 西伦敦 · 3,000–10,000 sq ft · 2026 年 12 月 12 日</small></div>
+  <div class="title">儿童乐园选址 · 12 月新一轮<small>西南 / 西伦敦 + Embassy Gardens 周边 · 3,000–10,000 sq ft · 2026 年 12 月 13 日</small></div>
   <div class="seg" role="group" aria-label="视图">
     <button type="button" data-view="dash" aria-pressed="true">概览</button>
     <button type="button" data-view="map" aria-pressed="false">地图选铺</button>
@@ -270,7 +270,7 @@ body.view-map .dash{display:none}
 
 <section class="dash" aria-label="概览">
   <div class="dash-head">
-    <div><h1>12 月新一轮：<span style="color:var(--brand)">候选铺位</span></h1><p>12 月新一轮候选：Embassy Gardens 周边（Nine Elms、Vauxhall、Battersea、Clapham）和西南 / 西伦敦的零售铺位，面积约 3,000–10,000 sq ft。每个铺位标了类别（是否住宅楼底商）和最近的地铁 / 火车站。点击任意房源查看照片、楼宇介绍和说明。</p></div>
+    <div><h1>12 月新一轮：<span style="color:var(--brand)">候选铺位</span></h1><p>12 月新一轮候选：西南 / 西伦敦和 Embassy Gardens 周边（Nine Elms、Vauxhall、Battersea、Clapham）的零售铺位，共 18 个，面积约 3,000–10,000 sq ft。按推荐程度排序，标“推荐”的是我们建议优先考虑的。每个铺位标了类别（是否住宅楼底商）和最近的地铁 / 火车站，点击任意房源可查看照片、平面图、楼宇介绍和说明。您筛选出感兴趣的铺位后，我们会第一时间向房东确认是否接受新成立的公司（new entity）作为租户。</p></div>
   </div>
   <div class="kpis" id="kpis" hidden></div>
   <div class="charts" hidden>
@@ -288,7 +288,7 @@ body.view-map .dash{display:none}
 <div class="split">
   <main class="list">
     <div class="list-head"><h1>12 月新一轮：<b>候选铺位</b></h1><span class="n" id="count"></span></div>
-    <p class="intro">12 月新一轮候选：Embassy Gardens 周边（Nine Elms、Vauxhall、Battersea、Clapham）和西南 / 西伦敦的零售铺位，面积约 3,000–10,000 sq ft。每个铺位标了类别（是否住宅楼底商）和最近的地铁 / 火车站。点击任意房源查看照片、楼宇介绍和说明。</p>
+    <p class="intro">12 月新一轮候选：西南 / 西伦敦和 Embassy Gardens 周边（Nine Elms、Vauxhall、Battersea、Clapham）的零售铺位，共 18 个，面积约 3,000–10,000 sq ft。按推荐程度排序，标“推荐”的是我们建议优先考虑的。每个铺位标了类别（是否住宅楼底商）和最近的地铁 / 火车站，点击任意房源可查看照片、平面图、楼宇介绍和说明。您筛选出感兴趣的铺位后，我们会第一时间向房东确认是否接受新成立的公司（new entity）作为租户。</p>
     <div class="stats" id="stats" hidden></div>
     <div class="grid" id="grid"></div>
     <div class="foot"><img src="img/logo.png" alt="Charles William London Property Investment"><div>由 Charles William 商业部整理。租金为挂牌报价，不含 VAT、服务费和营业税，以业主最新确认为准。</div></div>
@@ -312,7 +312,7 @@ body.view-map .dash{display:none}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <div id="lb" role="dialog" aria-label="查看大图"><img alt=""><p></p></div>
 <script>document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="IMG"&&!t.dataset.retry){t.dataset.retry="1";var u=t.getAttribute("src");setTimeout(function(){t.src=u+(u.indexOf("?")<0?"?":"&")+"retry=1";},900);}},true);</script>
-<script src="data.js?v=20261213c"></script>
+<script src="data.js?v=20261213d"></script>
 <script>
 (function(){
   const T=window.TIERS, data=window.LISTINGS.filter(d=>!d.excluded).map((d,i)=>Object.assign({_i:i},d)).sort((a,b)=>{const O=window.ORDER||[],x=O.indexOf(a.key),y=O.indexOf(b.key);return (x<0?999:x)-(y<0?999:y)||a._i-b._i;}).map((d,i)=>Object.assign(d,{no:i+1})).sort((a,b)=>(!!a.inactive)-(!!b.inactive)||(!!b.chosen)-(!!a.chosen)||a.no-b.no);

@@ -1,6 +1,3 @@
-// 12 月新一轮候选（New Dec）。面积单位 sq ft，租金单位 £/年（不含 VAT、服务费、营业税）
-// 资料来源：公开挂牌信息（2026 年 12 月 12 日整理）
-// 最近车站来自 TfL 站点数据，步行时间按直线距离估算
 window.TIERS = {
   R: { label: "住宅楼底商", note: "住宅楼或住宅项目底层的商铺" },
   M: { label: "购物中心", note: "购物中心内的铺位" },
@@ -62,16 +59,6 @@ window.LISTINGS = [
     check:"宣传册列 Block G-1 2,836（£99,250）和 G-2 2,595（£90,000）都可租，若相邻可合并约 5,431，需确认；新租约直接与业主签。Oval Works、Block E 分别在 2029 年 6 月、8 月交付。开发商 Berkeley。",
     imgs:[LN+"vOVQUYoIrxPs3YO_vIUCMZfwE0gROSv6qrSK3MTdIes/112/image.jpg|Oval Village",LN+"urOavBcYoWTNuqBmwgfzMPcpxAzAC-5-n_ozDtJ_cGk/112/image.jpg|Oval Village"],
     plans:["oval_plan1.jpg|项目总平面图与商业单元表（宣传册版本，交付日期以最新为准）"], src:"挂牌照片" },
-  { key:"victoria", excluded:true, tier:"O", station:["Victoria（地铁 / 火车）步行约 7 分钟", "St James's Park（地铁）约 7 分钟"], west:false, name:"113 Victoria Street", sub:"",
-    area:"Victoria", pc:"SW1E 6RA", borough:"Westminster", lat:51.496909, lng:-0.137552,
-    size:"3,925（地面 812 + 地下室 3,113）", sizeNum:3925, floors:"地面层 + 地下室",
-    rent:"£150,000 / 年", rentPa:150000, psf:38.22, cond:"需确认", avail:"需确认", use:"挂牌写适合健身 / 休闲",
-    resi:"办公区",
-    building:"Victoria Street 上的办公楼，铺位主要在地下层，地面层只有入口接待。",
-    district:"Victoria 办公区，靠近 Victoria 站和 Westminster。",
-    check:"地面层只有 812，主要面积 3,113 在地下室。新租约，不受 1954 年租约法续租保护。周边以办公为主。",
-    imgs:[LN+"5PT4oTcG3cfQEn13t63-VW50qp6mrcENYerYQp6_u3g/112/image.jpg|外观",LN+"CCT64G1xtQQKdmm3v1WvETtYchF7U3XctVCgABuAePU/112/image.jpg|室内",LN+"9dH5KyIilxHcgwIX7WbEOHy6RjlYqR1XZFXEs5BUA_0/112/image.jpg|室内",LN+"1rWBZ52lprVSxV9lwrIrLnr3Ly7boxJ8PHYvmfsmYyg/112/image.jpg|楼宇",LN+"WAiNlAZ4trHCLvKlfWXkCw-Dgg7QyodH9Lm3Qhf5Tbg/112/image.jpg|楼宇",LN+"R-KBNaGOFXlh8vNZGXMJaNN3CW_P9Nma1czCGTrYIaQ/112/image.jpg|楼宇"],
-    plans:["victoria_plan1.jpg|位置图（红色为铺位）"], src:"挂牌照片" },
   { key:"wand693", tier:"R", station:["Wandsworth Road（Overground）步行约 9 分钟", "Clapham Common（地铁）约 12 分钟"], west:false, name:"693 Wandsworth Road", sub:"",
     area:"Wandsworth Road", pc:"SW8 3JF", borough:"Lambeth", lat:51.467533, lng:-0.145111,
     size:"3,895（地面 + 地下）", sizeNum:3895, floors:"地面 + 地下",
@@ -92,16 +79,6 @@ window.LISTINGS = [
     check:"地面单个单元不到 3,000，Unit 3、4 打通约 5,059，需问能否合并。同一园区已有 K1 Speed 卡丁车，客流可以互补。",
     imgs:["storybox_1.jpg|Storybox 园区","storybox_4.jpg|园区现有租户（Gail's、K1 卡丁车等）"],
     plans:["storybox_plan1.jpg|地面层平面图（宣传册 2026 年 3 月版，可租单元以最新为准）","storybox_plan2.jpg|地下层平面图（宣传册 2026 年 3 月版）"], src:"挂牌照片" },
-  { key:"claphamhs", excluded:true, tier:"R", station:["Clapham North（地铁 Northern 线）步行约 4 分钟", "Clapham High Street（Overground）约 5 分钟", "Clapham Common（地铁）约 7 分钟"], west:false, name:"65–79 Clapham High Street", sub:"",
-    area:"Clapham", pc:"SW4 7TG", borough:"Lambeth", lat:51.463371, lng:-0.132784,
-    size:"地面 2,345 + 一层 425", sizeNum:2770, floors:"地面层 + 一层",
-    rent:"£150,000 / 年", rentPa:150000, psf:54.15, cond:"需确认", avail:"需确认", use:"Class E",
-    resi:"临街商铺，楼上是住宅",
-    building:"Clapham High Street 上的临街铺位，楼上是住宅（挂牌标为“临街零售 / 住宅”）。周边有 M&S、Sainsbury's 等品牌。",
-    district:"Clapham 商业街，Clapham Common 和 Clapham North 站附近，周边家庭住宅密集。",
-    check:"地面层 2,345。新租约 10 年，第 5 年租金只升不降复核。",
-    imgs:[LN+"Y3DlJuyGaCKWGc7nDaFSn9SmWzu_OkCNzUR-VUWXklI/112/image.jpg|外观",LN+"tubpgq53t3FFUK0KLnEmU6JqXWLXoE-Z87SNxiM4XR0/112/image.jpg|外观",LN+"jcGojMq1nNTRVZlPG5FcH91sqRYKxEFS07u4xjOFBd0/112/image.jpg|挂牌照片"],
-    plans:["claphamhs_plan1.jpg|位置图（红色为铺位）"], src:"挂牌照片" },
   { key:"cheyne", tier:"R", station:["Imperial Wharf（Overground / 火车）步行约 13 分钟", "Fulham Broadway（地铁）约 22 分钟"], west:false, name:"112 Cheyne Walk", sub:"",
     area:"Chelsea", pc:"SW10 0DJ", borough:"Kensington and Chelsea", lat:51.481798, lng:-0.176261,
     size:"合计 3,304（地下 868 + 地面 1,155 + 一层 1,281）", sizeNum:3304, floors:"分三层",
@@ -214,5 +191,4 @@ window.LISTINGS = [
     plans:["whitecity_plan1.jpg|White City Living 总平面图（红框为 Unit 4）"], src:"挂牌照片" }
 ];
 
-// 展示顺序与 Excel 的 D1–D20 一致
-window.ORDER = ["ramquarter","carlton","storybox","w12","grampians","ransome","effie","creek","oval","shopstop","hurlingham","nineelms","queens","whitecity","southside","oneclapham","wand693","cheyne","victoria","claphamhs"];
+window.ORDER = ["ramquarter","carlton","storybox","w12","grampians","ransome","effie","creek","oval","shopstop","hurlingham","nineelms","queens","whitecity","southside","oneclapham","wand693","cheyne"];
