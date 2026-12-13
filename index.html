@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>西伦敦儿童乐园选址 | Charles William</title>
+<title>儿童乐园选址 · 12 月新一轮 | Charles William</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -97,6 +97,8 @@ img{max-width:100%;display:block}
 .price small{font-weight:600;font-size:11px;color:var(--muted)}
 .price.poa{color:var(--muted);font-size:13px;font-weight:700}
 .cloc{color:var(--muted);font-size:12px;line-height:1.4}
+.cloc.stn{margin-top:2px}
+.kind{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--bg);color:var(--brand);margin-right:4px}
 .meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:auto;padding-top:8px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
 .meta span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .meta svg{flex:none}
@@ -214,6 +216,9 @@ body.view-map .dash{display:none}
   .list{padding-top:16px}
 }
 .seg button{white-space:nowrap}
+.arch{margin-left:10px;white-space:nowrap;font-weight:600;font-size:13px;color:var(--brand);text-decoration:none;border:1px solid var(--brand);padding:6px 14px;border-radius:999px}
+.arch:hover{background:var(--brand);color:var(--brand-ink)}
+@media (max-width:700px){.arch{padding:6px 10px;font-size:12px}}
 @media (max-width:560px){
   .grid{grid-template-columns:1fr}
   .top{gap:10px}
@@ -226,17 +231,29 @@ body.view-map .dash{display:none}
   .two{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){.drawer,.scrim,.card,.gal img{transition:none}}
+.dmap{height:260px;border-radius:12px;overflow:hidden;border:1px solid var(--line,#ddd)}
+.gal img{cursor:zoom-in}
+.plans{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.plans figure{margin:0;cursor:zoom-in}
+.plans img{display:block;width:100%;height:130px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:6px}
+.plans figcaption{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.4}
+.noplan{font-size:13px;color:var(--muted)}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;z-index:9999;align-items:center;justify-content:center;flex-direction:column;cursor:zoom-out;padding:16px}
+#lb.on{display:flex}
+#lb img{max-width:96vw;max-height:86vh;background:#fff;object-fit:contain}
+#lb p{color:#eee;font-size:13px;margin:10px 0 0;text-align:center}
 </style>
 </head>
 <body class="view-dash">
 
 <header class="top">
   <img class="logo" src="img/logo.png" alt="Charles William London Property Investment" width="65" height="42">
-  <div class="title">儿童乐园选址 · 西伦敦<small>住宅楼底商 3,000–10,000 sq ft · 2026 年 11 月</small></div>
+  <div class="title">儿童乐园选址 · 12 月新一轮<small>Embassy Gardens 周边 + 西南 / 西伦敦 · 3,000–10,000 sq ft · 2026 年 12 月 12 日</small></div>
   <div class="seg" role="group" aria-label="视图">
     <button type="button" data-view="dash" aria-pressed="true">概览</button>
     <button type="button" data-view="map" aria-pressed="false">地图选铺</button>
   </div>
+  <a class="arch" href="nov/">11 月清单（存档）</a>
 </header>
 
 <div class="bar" role="search">
@@ -244,8 +261,8 @@ body.view-map .dash{display:none}
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="q" type="search" placeholder="搜索房源、区域或邮编" aria-label="搜索房源、区域或邮编">
   </label>
-  <div class="sel" hidden><select id="fTier" aria-label="推荐程度"><option value="">全部推荐程度</option><option value="A">重点推荐</option><option value="B">可考虑</option></select></div>
-  <div class="sel"><select id="fWest" aria-label="区域"><option value="">全部区域</option><option value="1">只看西区</option></select></div>
+  <div class="sel"><select id="fTier" aria-label="类别"><option value="">全部类别</option><option value="R">住宅楼底商</option><option value="M">购物中心</option><option value="A">铁路拱</option><option value="P">商业 / 休闲园区</option><option value="O">办公楼</option></select></div>
+  <div class="sel" hidden><select id="fWest" aria-label="区域"><option value="">全部区域</option></select></div>
   <div class="sel"><select id="fSize" aria-label="面积"><option value="">全部面积</option><option value="0-5000">5,000 尺以下</option><option value="5000-8000">5,000–8,000 尺</option><option value="8000-99999">8,000 尺以上</option></select></div>
   <div class="sel"><select id="fRent" aria-label="租金"><option value="">全部租金</option><option value="known">有公开租金</option><option value="poa">面议</option></select></div>
   <div class="sel"><select id="sort" aria-label="排序"><option value="no">默认顺序</option><option value="size-desc">面积从大到小</option><option value="size-asc">面积从小到大</option><option value="psf-asc">单价从低到高</option><option value="psf-desc">单价从高到低</option></select></div>
@@ -253,7 +270,7 @@ body.view-map .dash{display:none}
 
 <section class="dash" aria-label="概览">
   <div class="dash-head">
-    <div><h1>符合的铺位：<span style="color:var(--brand)">推荐铺位</span></h1><p>西伦敦及周边、住宅项目下方的地面层底商，面积约 3,000–10,000 sq ft。点击任意房源查看照片、楼宇介绍和区域特点。</p></div>
+    <div><h1>12 月新一轮：<span style="color:var(--brand)">候选铺位</span></h1><p>12 月新一轮候选：Embassy Gardens 周边（Nine Elms、Vauxhall、Battersea、Clapham）和西南 / 西伦敦的零售铺位，面积约 3,000–10,000 sq ft。每个铺位标了类别（是否住宅楼底商）和最近的地铁 / 火车站。点击任意房源查看照片、楼宇介绍和说明。</p></div>
   </div>
   <div class="kpis" id="kpis" hidden></div>
   <div class="charts" hidden>
@@ -270,8 +287,8 @@ body.view-map .dash{display:none}
 
 <div class="split">
   <main class="list">
-    <div class="list-head"><h1>符合的铺位：<b>推荐铺位</b></h1><span class="n" id="count"></span></div>
-    <p class="intro">西伦敦及周边、住宅项目下方的地面层底商，面积约 3,000–10,000 sq ft。点击任意房源查看照片、楼宇介绍和区域特点。</p>
+    <div class="list-head"><h1>12 月新一轮：<b>候选铺位</b></h1><span class="n" id="count"></span></div>
+    <p class="intro">12 月新一轮候选：Embassy Gardens 周边（Nine Elms、Vauxhall、Battersea、Clapham）和西南 / 西伦敦的零售铺位，面积约 3,000–10,000 sq ft。每个铺位标了类别（是否住宅楼底商）和最近的地铁 / 火车站。点击任意房源查看照片、楼宇介绍和说明。</p>
     <div class="stats" id="stats" hidden></div>
     <div class="grid" id="grid"></div>
     <div class="foot"><img src="img/logo.png" alt="Charles William London Property Investment"><div>由 Charles William 商业部整理。租金为挂牌报价，不含 VAT、服务费和营业税，以业主最新确认为准。</div></div>
@@ -293,11 +310,13 @@ body.view-map .dash{display:none}
 </aside>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="data.js"></script>
+<div id="lb" role="dialog" aria-label="查看大图"><img alt=""><p></p></div>
+<script>document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="IMG"&&!t.dataset.retry){t.dataset.retry="1";var u=t.getAttribute("src");setTimeout(function(){t.src=u+(u.indexOf("?")<0?"?":"&")+"retry=1";},900);}},true);</script>
+<script src="data.js?v=20261213b"></script>
 <script>
 (function(){
   const T=window.TIERS, data=window.LISTINGS.filter(d=>!d.excluded).map((d,i)=>Object.assign({_i:i},d)).sort((a,b)=>{const O=window.ORDER||[],x=O.indexOf(a.key),y=O.indexOf(b.key);return (x<0?999:x)-(y<0?999:y)||a._i-b._i;}).map((d,i)=>Object.assign(d,{no:i+1})).sort((a,b)=>(!!a.inactive)-(!!b.inactive)||(!!b.chosen)-(!!a.chosen)||a.no-b.no);
-  const file=x=>String(x).split('|')[0], cap=x=>String(x).split('|')[1]||'';
+  const file=x=>String(x).split('|')[0], P=x=>{const f=file(x);return /^https?:/.test(f)?f:'img/'+f;}, cap=x=>String(x).split('|')[1]||'';
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const ic={
@@ -339,18 +358,18 @@ body.view-map .dash{display:none}
     const ps=list.filter(d=>d.psf).map(d=>d.psf).sort((a,b)=>a-b);
     const med=ps.length?(ps.length%2?ps[(ps.length-1)/2]:(ps[ps.length/2-1]+ps[ps.length/2])/2):null;
     $('#stats').innerHTML=[
-      ['重点推荐',list.filter(d=>d.tier==='A').length+' 个'],
-      ['西区',list.filter(d=>d.west).length+' 个'],
+      ['住宅楼底商',list.filter(d=>d.tier==='R').length+' 个'],
+      ['购物中心',list.filter(d=>d.tier==='M').length+' 个'],
       ['单价中位数',med?'£'+med.toFixed(2)+' / sq ft':'—'],
       ['单价范围',ps.length?'£'+ps[0].toFixed(2)+'–'+ps[ps.length-1].toFixed(2):'—']
     ].map(([a,b])=>`<div class="stat">${a}<b>${b}</b></div>`).join('');
     $('#grid').innerHTML=list.length?list.map(d=>`
       <button type="button" class="card${d.inactive?' off':''}${d.chosen?' chosen':''}" data-k="${d.key}">
-        <div class="thumb"><img src="img/${file(d.imgs[0])}" alt="" loading="lazy"><span class="no">${d.no}</span>${d.inactive?`<span class="offtag">${esc(d.inactive)}</span>`:''}${d.chosen?`<span class="chosentag">${esc(d.chosen)}</span>`:''}${isMap(d)?'<span class="mapnote">位置图</span>':''}</div>
+        <div class="thumb"><img src="${P(d.imgs[0])}" alt="" loading="lazy"><span class="no">${d.no}</span>${d.inactive?`<span class="offtag">${esc(d.inactive)}</span>`:''}${d.chosen?`<span class="chosentag">${esc(d.chosen)}</span>`:''}${isMap(d)?'<span class="mapnote">位置图</span>':''}</div>
         <div class="cbody">
           <div class="crow"><div class="cname">${esc(d.name)}</div><div class="price ${d.rentPa?'':'poa'}">${priceShort(d)}</div></div>
-          <div class="cloc">${esc(d.area)} · ${esc(d.pc)}${d.west?' · <span class="west">西区</span>':''}</div>
-          <div class="meta"><span>${ic.area}${esc(short(d.size))} sq ft</span><span>${ic.floor}${esc(short(d.floors))}</span><span>${ic.cal}${esc(short(d.avail))}</span></div>
+          <div class="cloc"><span class="kind">${esc(T[d.tier].label)}</span> ${esc(d.area)} · ${esc(d.pc)}</div><div class="cloc stn">🚇 ${esc(d.station[0])}</div>
+          <div class="meta"><span>${ic.area}${d.sizeNum.toLocaleString('en-GB')} sq ft</span><span>${ic.floor}${esc(short(d.floors))}</span><span>${ic.cal}${esc(short(d.avail))}</span></div>
         </div>
       </button>`).join(''):'<div class="empty">没有符合条件的铺位，试试放宽筛选条件。</div>';
     $('#grid').querySelectorAll('.card').forEach(c=>{
@@ -366,6 +385,7 @@ body.view-map .dash{display:none}
     map=L.map('map',{zoomControl:true,scrollWheelZoom:true}).setView([51.5,-0.2],11);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
     map.zoomControl.setPosition('bottomright');
+    if(window.EG) L.circleMarker([EG.lat,EG.lng],{radius:9,color:'#fff',weight:2,fillColor:'#3C3489',fillOpacity:1}).addTo(map).bindTooltip("Embassy Gardens Unit 01",{direction:"top",offset:[0,-8]});
     data.forEach(d=>{
       const html=`<div class="pp${d.inactive?' off':''}${d.chosen?' chosen':''}" data-k="${d.key}"><i>${d.no}</i>${d.inactive?esc(d.inactive):d.chosen?esc(d.chosen):(d.rentPa?k(d.rentPa):'面议')}</div>`;
       const m=L.marker([d.lat,d.lng],{icon:L.divIcon({html,className:'',iconSize:[0,0]}),title:d.name,keyboard:true});
@@ -387,12 +407,12 @@ body.view-map .dash{display:none}
   function open(key){
     const d=data.find(x=>x.key===key); if(!d) return;
     const prev=current; current=key; if(prev) hl(prev,false); hl(key,true);
-    const imgs=d.imgs.map((s,i)=>`<img src="img/${file(s)}" alt="${esc(d.name)} 图片 ${i+1}" data-cap="${esc(cap(s)||(/_map\.jpg$/.test(file(s))?'位置图 · © OpenStreetMap':'图片：'+d.src))}" class="${i?'':'on'}">`).join('');
+    const imgs=d.imgs.map((s,i)=>`<img src="${P(s)}" alt="${esc(d.name)} 图片 ${i+1}" data-cap="${esc(cap(s)||(/_map\.jpg$/.test(file(s))?'位置图 · © OpenStreetMap':'图片：'+d.src))}" class="${i?'':'on'}">`).join('');
     const multi=d.imgs.length>1;
     $('#dBody').innerHTML=`
       <div class="gal" id="gal">${imgs}${multi?'<button class="arr prev" type="button" aria-label="上一张">‹</button><button class="arr next" type="button" aria-label="下一张">›</button><span class="cnt">1 / '+d.imgs.length+'</span>':''}<span class="src" id="galCap">${esc(cap(d.imgs[0])||(isMap(d)?'位置图 · © OpenStreetMap':'图片：'+d.src))}</span></div>
       <div class="d-pad">
-        <div class="d-tags"><span class="pill">#${d.no}</span>${d.inactive?`<span class="pill" style="background:#e6e6e6;color:#555">${esc(d.inactive)}</span>`:''}${d.chosen?`<span class="pill" style="background:#0E6B55;color:#fff">${esc(d.chosen)}</span>`:''}${d.west?'<span class="pill">西区</span>':''}</div>
+        <div class="d-tags"><span class="pill">#${d.no}</span>${d.inactive?`<span class="pill" style="background:#e6e6e6;color:#555">${esc(d.inactive)}</span>`:''}${d.chosen?`<span class="pill" style="background:#0E6B55;color:#fff">${esc(d.chosen)}</span>`:''}<span class="pill">${esc(T[d.tier].label)}</span></div>
         <h2 class="d-title">${esc(d.name)}</h2>
         <p class="d-loc">${esc(d.sub?d.sub+' · ':'')}${esc(d.area)} · ${esc(d.pc)} · ${esc(d.borough)}</p>
         <div class="d-price"><b>${d.rentPa?k(d.rentPa)+' / 年':'租金面议'}</b><span>${esc(d.rent)}${d.psf&&!/sq ft/.test(d.rent)?' · 约 £'+d.psf.toFixed(2)+' / sq ft':''}</span></div>
@@ -402,16 +422,27 @@ body.view-map .dash{display:none}
           <div class="k"><dt>楼层</dt><dd>${esc(d.floors)}</dd></div>
           <div class="k"><dt>用途</dt><dd>${esc(d.use)}</dd></div>
           <div class="k"><dt>交付状态</dt><dd>${esc(d.cond)}</dd></div>
-          <div class="k w3"><dt>${ic.home.replace('width="14"','width="12"').replace('height="14"','height="12"')} 住宅关系</dt><dd>${esc(d.resi)}</dd></div>
+          <div class="k w3"><dt>🚇 最近车站</dt><dd>${d.station.map(esc).join('<br>')}</dd></div>
+          <div class="k w3"><dt>${ic.home.replace('width="14"','width="12"').replace('height="14"','height="12"')} 类别 · 住宅关系</dt><dd>${esc(T[d.tier].label)} · ${esc(d.resi)}</dd></div>
         </dl>
       </div>
+      <div class="sec"><h3>平面图</h3>${(d.plans&&d.plans.length)?`<div class="plans">${d.plans.map(s=>`<figure><img src="${P(s)}" alt="${esc(cap(s)||'平面图')}" data-cap="${esc(cap(s)||'平面图')}" loading="lazy"><figcaption>${esc(cap(s)||'平面图')}</figcaption></figure>`).join('')}</div><p class="noplan" style="margin-top:6px;font-size:12px">点击图片可放大</p>`:'<p class="noplan">挂牌资料未提供平面图，需向业主方索取。</p>'}</div>
       <div class="sec"><h3>楼宇介绍</h3><p>${esc(d.building)}</p></div>
       <div class="sec"><h3>区域特点</h3><p>${esc(d.district)}</p></div>
+      ${d.check?`<div class="sec"><h3>说明</h3><p>${esc(d.check)}</p></div>`:''}<div class="sec"><h3>位置</h3><div class="dmap" id="dmap" role="img" aria-label="${esc(d.name)} 位置地图"></div><p class="sm" style="margin-top:6px">${esc(d.pc)} · ${esc(d.borough)}${window.EG?" · 紫点为 Embassy Gardens":""}</p></div>
 `;
     $('#dBody').scrollTop=0;
+    if(window.L&&document.getElementById('dmap')){ if(window._dm){window._dm.remove();window._dm=null;}
+      const dm=window._dm=L.map('dmap',{zoomControl:true,scrollWheelZoom:false,attributionControl:true}).setView([d.lat,d.lng],15);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(dm);
+      L.circleMarker([d.lat,d.lng],{radius:10,color:'#fff',weight:3,fillColor:'#0E6B55',fillOpacity:1}).addTo(dm).bindTooltip(d.name,{permanent:true,direction:'top',offset:[0,-10]});
+      if(window.EG){L.circleMarker([EG.lat,EG.lng],{radius:7,color:'#fff',weight:2,fillColor:'#3C3489',fillOpacity:1}).addTo(dm).bindTooltip('Embassy Gardens',{direction:'top'});}
+      setTimeout(()=>dm.invalidateSize(),350);
+    }
     if(multi){ let i=0; const ims=$('#gal').querySelectorAll('img'), cnt=$('#gal .cnt');
       const go=n=>{i=(n+ims.length)%ims.length; ims.forEach((im,j)=>im.classList.toggle('on',j===i)); cnt.textContent=(i+1)+' / '+ims.length; $('#galCap').textContent=ims[i].dataset.cap;};
       $('#gal .prev').onclick=()=>go(i-1); $('#gal .next').onclick=()=>go(i+1); }
+    $('#dBody').querySelectorAll('#gal img, .plans img').forEach(im=>im.addEventListener('click',()=>showLb(im.src,im.dataset.cap||im.alt)));
     $('#drawer').classList.add('open'); $('#drawer').setAttribute('aria-hidden','false'); $('#scrim').classList.add('open');
     if(map&&mk[key]) map.panTo(mk[key].getLatLng(),{animate:true});
     history.replaceState(null,'','#'+key);
@@ -425,7 +456,11 @@ body.view-map .dash{display:none}
   function step(n){ if(!current) return; const arr=list.length?list:data; let i=arr.findIndex(d=>d.key===current); i=(i+n+arr.length)%arr.length; open(arr[i].key); }
   $('#dClose').onclick=close; $('#scrim').onclick=close;
   $('#dPrev').onclick=()=>step(-1); $('#dNext').onclick=()=>step(1);
-  document.addEventListener('keydown',e=>{ if(!current) return; if(e.key==='Escape') close(); if(e.key==='ArrowRight') step(1); if(e.key==='ArrowLeft') step(-1); });
+  const lb=$('#lb');
+  function showLb(src,c){ lb.querySelector('img').src=src; lb.querySelector('p').textContent=c||''; lb.classList.add('on'); }
+  function hideLb(){ lb.classList.remove('on'); lb.querySelector('img').src=''; }
+  lb.onclick=hideLb;
+  document.addEventListener('keydown',e=>{ if(lb.classList.contains('on')){ if(e.key==='Escape') hideLb(); return; } if(!current) return; if(e.key==='Escape') close(); if(e.key==='ArrowRight') step(1); if(e.key==='ArrowLeft') step(-1); });
 
   // dashboard
   function renderDash(){
@@ -434,7 +469,7 @@ body.view-map .dash{display:none}
     const now=list.filter(d=>/现在|30 天/.test(d.avail)).length;
     const mp=med(ps), ms=med(ss);
     $('#kpis').innerHTML=[
-      [n,'候选铺位'],[list.filter(d=>d.tier==='A').length,'重点推荐'],[list.filter(d=>d.west).length,'位于西区'],
+      [n,'候选铺位'],[list.filter(d=>d.tier==='R').length,'住宅楼底商'],[list.filter(d=>d.tier==='M').length,'购物中心'],
       [now,'现在可入住'],[ps.length,'有公开租金'],[mp?'£'+mp.toFixed(1):'—','单价中位 / sq ft'],[ms?Math.round(ms).toLocaleString('en-GB'):'—','面积中位 sq ft']
     ].map(([a,b])=>`<div class="kpi"><b>${a}</b><span>${b}</span></div>`).join('');
     // donut
@@ -454,9 +489,9 @@ body.view-map .dash{display:none}
     $('#tcount').textContent=`${n} 个铺位 · 点击查看详情`;
     $('#dtBody').innerHTML=list.map(d=>`<tr data-k="${d.key}" tabindex="0"${d.inactive?' class="off"':''}>
       <td class="num"><b>${d.no}</b></td>
-      <td><img src="img/${file(d.imgs[0])}" alt="" loading="lazy"></td>
+      <td><img src="${P(d.imgs[0])}" alt="" loading="lazy"></td>
       <td><div class="nm">${esc(d.name)}${d.inactive?` <span class="offtag2">${esc(d.inactive)}</span>`:''}${d.chosen?` <span class="chosentag2">${esc(d.chosen)}</span>`:''}</div><div class="sm">${esc(d.sub)}</div></td>
-      <td>${esc(d.area)}<div class="sm">${esc(d.pc)}${d.west?' · 西区':''}</div></td>
+      <td>${esc(d.area)}<div class="sm">${esc(d.pc)} · ${esc(T[d.tier].label)}</div><div class="sm">🚇 ${esc(d.station[0])}</div></td>
       <td class="num"><span class="hot">${d.sizeNum.toLocaleString('en-GB')}</span></td>
       <td>${esc(short(d.floors))}</td>
       <td class="num">${d.rentPa?'£'+d.rentPa.toLocaleString('en-GB'):'面议'}</td>
