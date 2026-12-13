@@ -1,12 +1,9 @@
-// 房源数据：面积单位 sq ft，租金单位 £/年（不含 VAT、服务费、营业税）
-// 资料来源：LoopNet / Rightmove 挂牌信息、宣传册、公开规划与开发商资料（2026 年 11 月整理）
 window.TIERS = {
   A: { label: "重点推荐", note: "团队按区域和人口数据筛选，标为区域好（绿色）" },
   B: { label: "可考虑", note: "条件基本合适，区域未特别标注，可一并给客户筛选" }
 };
 
 window.LISTINGS = [
-  // ───────── A 重点推荐 ─────────
   {
     key: "sulivan", tier: "A", west: true,
     name: "50 Sulivan Road", sub: "Units 1–2",
@@ -68,36 +65,6 @@ window.LISTINGS = [
     imgs: ["fulton_1.jpg|Wembley Park 区域街景 · 照片 Mpoggi0fa / CC BY-SA 4.0","fulton_map.jpg|位置图 · © OpenStreetMap"], src: "LoopNet"
   },
   {
-    key: "pavilion", tier: "B", excluded: "团队标红排除（区域）", west: true,
-    name: "Pavilion Court", sub: "First Way · Unit B",
-    area: "Wembley Park", pc: "HA9（First Way）", borough: "Brent",
-    lat: 51.5577, lng: -0.2788,
-    size: "Unit B 5,905（另有 Unit D 2,371）", sizeNum: 5905, floors: "地面层",
-    rent: "面议", rentPa: null, psf: null,
-    cond: "未注明", avail: "可议", use: "零售、餐饮、健身、托儿所、社区、教育等",
-    resi: "楼上是 Ark Wembley 学生公寓（699 个床位）；对面是 Fulton & Fifth",
-    building: "Pavilion Court 是 Ark Wembley 学生公寓楼的底层商业部分，Unit B 和 Unit D 两个单元都只在地面层。Unit B 正对 Fulton & Fifth 住宅社区，Unit D 旁边是 Citadines 公寓酒店和另一栋 Unite 学生公寓。业主允许的用途很宽，明确写了 nursery、community、education。新租约不受 1954 年租赁法保护（租约到期没有自动续租权）。",
-    district: "和 Fulton & Fifth 同属 Wembley Park 片区。对面就是新开的 Mundo Pixar 体验馆，旁边是 Bubble Planet 儿童馆，是目前西北伦敦儿童娱乐最集中的位置之一。",
-    fit: ["就在两家儿童体验馆旁边，客流现成", "业主允许的用途包括 nursery 和 community，审批风险低", "5,905 尺正好在客户需求区间中段"],
-    gaps: ["租金", "层高", "楼上是学生公寓，不是家庭住宅", "租约不受 1954 年法保护，续租没有保障"],
-    imgs: ["pavilion_1.jpg", "pavilion_2.jpg"], src: "宣传册"
-  },
-  {
-    key: "capital", tier: "B", excluded: "团队标红排除（Brentford 位置存疑）", west: true,
-    name: "Capital Interchange", sub: "38 Capital Interchange Way 底商",
-    area: "Brentford · Kew Bridge", pc: "TW8 0XJ", borough: "Hounslow",
-    lat: 51.492073, lng: -0.285765,
-    size: "4,790（可拆分）", sizeNum: 4790, floors: "地面层",
-    rent: "面议", rentPa: null, psf: null,
-    cond: "Shell & core（开发商毛坯标准）", avail: "现在", use: "Class E",
-    resi: "楼上为 420 套新建住宅",
-    building: "Capital Interchange Way 建在原 Citroën 汽车经销店的地块上，由 Telford Homes 开发、Peabody 作为保障房合作方，三栋楼最高 16 层，共 420 套住宅，其中 223 套是长租公寓，其余是共有产权房和保障出租房。住宅部分对外推广名为 Kew Bridge Rise。底商 2025 年第四季度完工，采光好。",
-    district: "Brentford 和 Kew Bridge 是西伦敦正在快速更新的片区。Brentford 新球场、Kew Bridge 和 Brentford Lock West 一带新增了数千套住宅，年轻家庭入住快。过桥就是 Kew Gardens，Chiswick 也在附近。Kew Bridge 火车站步行 2 分钟，M4 和 A4 进出方便。",
-    fit: ["楼上 420 户，长租公寓住户稳定", "新楼毛坯，可以按游乐场需求设计", "西区，交通好，开车来很方便"],
-    gaps: ["租金", "层高", "服务费", "临近 M4 和主干道，步行环境一般"],
-    imgs: ["capital_1.jpg", "capital_2.jpg"], src: "LoopNet / Rightmove"
-  },
-  {
     key: "york58", tier: "A", west: true,
     name: "58–70 York Road", sub: "14 层住宅楼底商",
     area: "Battersea · York Road", pc: "SW11 3QD", borough: "Wandsworth",
@@ -143,7 +110,6 @@ window.LISTINGS = [
     imgs: ["burntoak_1.jpg|Burnt Oak Broadway 街景 · 照片 David Howard / CC BY-SA 2.0","burntoak_map.jpg|位置图 · © OpenStreetMap"], src: "LoopNet"
   },
 
-  // ───────── B 可考虑 ─────────
   {
     key: "courthouse", inactive: "未入选", tier: "A", west: true,
     name: "17 & 19 Courthouse Way", sub: "",
@@ -173,21 +139,6 @@ window.LISTINGS = [
     fit: ["层高 4.88 米", "高端住宅社区，消费能力强"],
     gaps: ["租金", "挂牌时间很久，要先确认还在不在租", "餐饮装修要拆除"],
     imgs: ["embassy_1.jpg|Embassy Gardens 与 Sky Pool · 照片 The wub / CC BY-SA 4.0","embassy_map.jpg|位置图 · © OpenStreetMap"], src: "LoopNet"
-  },
-  {
-    key: "aerodrome", tier: "B", excluded: "Tom：NW9 5LW 先拿掉", west: false,
-    name: "Aerodrome Road · Unit 30", sub: "Beaufort Park",
-    area: "Colindale", pc: "NW9 5LW", borough: "Barnet",
-    lat: 51.594385, lng: -0.23925,
-    size: "4,019", sizeNum: 4019, floors: "地面层",
-    rent: "£120,570 / 年（服务费约 £9,726 / 年）", rentPa: 120570, psf: 30.00,
-    cond: "未注明", avail: "30 天内", use: "Class E",
-    resi: "Beaufort Park 住宅社区（约 3,500 套）",
-    building: "Unit 30 位于 Beaufort Park 社区的临街位置，正对 Aerodrome Road，配有约 7 个私人车位。可以单租，也可以和隔壁 Unit 33a 合租（需规划许可）。Beaufort Park 由 St George 开发，规划约 3,500 套住宅。",
-    district: "Colindale 是伦敦这些年新增住宅最多的片区之一，Colindale Gardens、Beaufort Park 等项目加起来有上万套新房，年轻家庭很多，但儿童娱乐配套还很少。旁边就是皇家空军博物馆，Colindale 站（Northern 线）到市中心约 30 分钟。",
-    fit: ["大社区，家庭人口多，同类业态少", "有专属车位"],
-    gaps: ["交付状态", "层高", "营业税", "位置在北边，不算西区"],
-    imgs: ["aerodrome_1.jpg|Beaufort Park 楼宇与铺位外观","aerodrome_2.jpg|铺位室内（原营销中心）","aerodrome_map.jpg|位置图 · © OpenStreetMap"], src: "LoopNet"
   },
   {
     key: "chiswick", inactive: "未入选", tier: "B", west: true,
@@ -235,21 +186,6 @@ window.LISTINGS = [
     imgs: ["kingst_1.jpg", "kingst_2.jpg"], src: "Rightmove"
   },
   {
-    key: "white", tier: "B", excluded: "Carson 标紫：不太推荐", west: true,
-    name: "The White Building", sub: "11 Evesham Street 地面层",
-    area: "Notting Dale", pc: "W11 4AJ", borough: "Kensington & Chelsea",
-    lat: 51.511416, lng: -0.219308,
-    size: "约 6,084–6,250", sizeNum: 6084, floors: "地面层，独立入口",
-    rent: "约 £152,100 / 年", rentPa: 152100, psf: 25.00,
-    cond: "原健身房装修，有淋浴和更衣室", avail: "现在", use: "Class E",
-    resi: "所在楼是办公楼，周边是住宅区",
-    building: "The White Building 属于 Notting Dale 创意办公园区，楼上是翻新过的办公空间（BREEAM “Very Good”），楼内有 Anytime Fitness 和咖啡车。这个单元在地面层，有独立入口，层高好，原来就是健身房，淋浴和更衣设施都现成。",
-    district: "Notting Dale 在 Notting Hill 西侧、Westway 高架旁边，周边是密集的住宅区，有大量社会住房和家庭。Latimer Road 站（Circle、Hammersmith & City 线）几分钟就到，步行 10 分钟到 Westfield London 购物中心。",
-    fit: ["原健身房装修，淋浴、更衣室能直接用", "层高好，有独立入口", "周边家庭人口密集"],
-    gaps: ["楼上是办公不是住宅", "服务费与营业税", "租期"],
-    imgs: ["white_1.jpg", "white_2.jpg"], src: "Rightmove"
-  },
-  {
     key: "kingsrd", inactive: "未入选", tier: "B", west: false,
     name: "267–277 King's Road", sub: "",
     area: "Chelsea", pc: "SW3 5EN", borough: "Kensington & Chelsea",
@@ -264,23 +200,6 @@ window.LISTINGS = [
     gaps: ["租金（预计很高）", "面积在需求上限", "楼体和层高信息都缺"],
     imgs: ["kingsrd_1.jpg|King's Road 街景 · 照片 David Howard / CC BY-SA 2.0","kingsrd_map.jpg|位置图 · © OpenStreetMap"], src: "LoopNet"
   },
-  {
-    key: "queensrd", tier: "B", excluded: "Tom：SE15 2PT 先拿掉", west: false,
-    name: "Queens Road", sub: "Peckham",
-    area: "Peckham", pc: "SE15 2PT", borough: "Southwark",
-    lat: 51.473699, lng: -0.063186,
-    size: "4,250", sizeNum: 4250, floors: "地面层",
-    rent: "£99,990 / 年", rentPa: 99990, psf: 23.53,
-    cond: "CAT B，有空调和三相电", avail: "现在", use: "Class E",
-    resi: "需确认",
-    building: "临 Queens Road 的大面积玻璃铺面，转角也有铺面，大部分区域层高很好，有空调和三相电。租期 1–10 年可选。2022 年就挂出来了，需要确认现在是否还在租。",
-    district: "Peckham 在伦敦东南，年轻创意人群和家庭混居，社区氛围活跃。附近有 Prince of Peckham、Peckham Levels 和 Peckham Pulse 运动中心等。Queens Road Peckham 站（Overground）就在旁边。",
-    fit: ["租金明确，层高好"],
-    gaps: ["不在西区", "楼上用途", "挂牌时间较久"],
-    imgs: ["queensrd_1.jpg|Queens Road Peckham 街景 · 照片 Bill Boaden / CC BY-SA 2.0","queensrd_map.jpg|位置图 · © OpenStreetMap"], src: "LoopNet"
-  },
-
-  // ───────── B 可考虑（续）─────────
   {
     key: "finchley", inactive: "未入选", tier: "B", west: false,
     name: "317 Finchley Road", sub: "",
@@ -297,36 +216,6 @@ window.LISTINGS = [
     imgs: ["finchley_1.jpg", "finchley_2.jpg"], src: "LoopNet / Rightmove"
   },
   {
-    key: "newkent", tier: "B", excluded: "Carson 标紫：不太推荐", west: false,
-    name: "136–142 New Kent Road", sub: "New Kent Row",
-    area: "Elephant & Castle", pc: "SE1 6UA", borough: "Southwark",
-    lat: 51.493885, lng: -0.092094,
-    size: "Ste 1：2,594；Ste 2：16,124（合计 18,718）", sizeNum: 16124, floors: "地面层",
-    rent: "面议", rentPa: null, psf: null,
-    cond: "Shell & core，业主可以谈提高交付标准", avail: "现在", use: "Class E",
-    resi: "楼上为 81 套公寓",
-    building: "新楼名为 New Kent Row，由 Southern Housing 开发，两栋楼共 81 套公寓（商品房和共有产权房）。底商临 New Kent Road，挂牌说业主可以谈提高交付标准。",
-    district: "Elephant & Castle 是伦敦南部正在大规模更新的片区，Elephant Park 等项目新增了数千套住宅，商场也在重建。交通枢纽有 Northern、Bakerloo 线和 Thameslink。",
-    fit: ["业主愿意谈交付标准", "楼上是住宅"],
-    gaps: ["Ste 1 太小、Ste 2 太大，要问能不能切 6,000–10,000 尺", "租金", "不在西区"],
-    imgs: ["newkent_map.jpg"], src: "LoopNet"
-  },
-  {
-    key: "penrhyn", tier: "B", excluded: "团队标红排除（区域）", west: false,
-    name: "12 Penrhyn Road", sub: "前教堂",
-    area: "Kingston upon Thames", pc: "KT1 2ED", borough: "Kingston",
-    lat: 51.403645, lng: -0.304616,
-    size: "4,142", sizeNum: 4142, floors: "地面层（独栋）",
-    rent: "面议", rentPa: null, psf: null,
-    cond: "部分装修，状态很好", avail: "现在", use: "F1（教育 / 宗教）",
-    resi: "独栋建筑，不在住宅楼下",
-    building: "1992 年建成的独栋教堂建筑，室内是大跨度空间，没有柱子。停车场和室外场地都包含在租赁范围内。租期 1–25 年可选。",
-    district: "Kingston 是伦敦西南外围最大的商业中心之一，有 Bentall Centre 和沿河餐饮区，Kingston University 就在旁边。周边是成熟的郊区家庭区，学校好，开车来的家庭多。",
-    fit: ["独栋大空间，有停车和室外场地", "租期灵活"],
-    gaps: ["F1 用途：儿童游乐场一般归 Class E(d)，可能要申请改变用途", "租金", "不在住宅楼下"],
-    imgs: ["penrhyn_map.jpg"], src: "LoopNet"
-  },
-  {
     key: "jasmine", inactive: "未入选", tier: "A", west: true,
     name: "Jasmine House · Unit 30", sub: "Battersea Reach",
     area: "Battersea Reach", pc: "SW18 1GL", borough: "Wandsworth",
@@ -341,72 +230,10 @@ window.LISTINGS = [
     gaps: ["上级租约可能不允许儿童游乐场，这一点要先确认", "面积在客户区间下限"],
     imgs: ["jasmine_1.jpg", "jasmine_2.jpg"], src: "LoopNet / Rightmove"
   },
-  {
-    key: "rosebank", tier: "B", excluded: "Carson 标紫：不太推荐", west: true,
-    name: "Rosebank Way", sub: "The Mirador on Western",
-    area: "North Acton · East Acton", pc: "W3 6TT", borough: "Ealing",
-    lat: 51.518838, lng: -0.263355,
-    size: "Unit 1：1,579 + Unit 2：1,485（合计 3,064）", sizeNum: 3064, floors: "地面层，两个单元",
-    rent: "每个单元 £50,000 / 年", rentPa: 100000, psf: 32.64,
-    cond: "CAT A", avail: "现在", use: "Class E",
-    resi: "楼上为新建住宅",
-    building: "The Mirador on Western 由 Belsize Architects 设计，是 A40 Western Avenue 旁的地标住宅楼，含二十多套公寓（社会出租、商品房和共有产权房）。底层两个商铺都是大面积落地玻璃，正对 A40。",
-    district: "North Acton 一带正在大量新建住宅塔楼，人口增长快。A40 进出方便，East Acton 和 North Acton 站在附近。",
-    fit: ["新楼，住宅楼下"],
-    gaps: ["要问两个单元能不能打通", "合计只有约 3,064 尺", "单价偏高", "临主干道"],
-    imgs: ["rosebank_map.jpg"], src: "LoopNet"
-  },
-  {
-    key: "actonln", tier: "B", excluded: "团队标红排除（区域）", west: true,
-    name: "Visram House", sub: "250 Acton Lane",
-    area: "Park Royal", pc: "NW10 7GG", borough: "Brent",
-    lat: 51.530088, lng: -0.268218,
-    size: "3A 1,752 + 3B 1,560 + 4 1,348（合计 4,660）", sizeNum: 4660, floors: "地面层，三个单元",
-    rent: "每个单元 £43,800 / 年", rentPa: 131400, psf: 28.20,
-    cond: "CAT A", avail: "现在", use: "Class E",
-    resi: "楼上为 99 套长者照护公寓",
-    building: "Visram House 是 Central Middlesex Hospital 院区里的一栋照护型住宅楼（Extra Care），共 99 套公寓，由 Notting Hill Genesis 运营。底层是零售和休闲铺位，紧挨医院正门，对面是 ASDA 大超市。",
-    district: "Park Royal 是西伦敦最大的工业区，旁边的 Old Oak Common 正在建 HS2 和 Elizabeth 线换乘站，未来会有大量新住宅，但现在周边住宅还不多。",
-    fit: ["CAT A 交付，租金明确"],
-    gaps: ["三个单元能不能打通", "楼上住的是长者，不是家庭", "医院区域的客流和噪音问题"],
-    imgs: ["actonln_map.jpg"], src: "LoopNet"
-  },
-  {
-    key: "sterling", tier: "B", excluded: "Tom：KT3 4BS 先拿掉", west: false,
-    name: "Sterling Place", sub: "289 Burlington Road",
-    area: "New Malden · Motspur Park", pc: "KT3 4BS", borough: "Merton",
-    lat: 51.402107, lng: -0.237574,
-    size: "6 个单元，637–1,311（合计 5,363）", sizeNum: 5363, floors: "地面层，六个单元",
-    rent: "面议（小单元约 £1,194 / 月起）", rentPa: null, psf: null,
-    cond: "Shell & core", avail: "现在", use: "Class E",
-    resi: "Barratt London 住宅项目，约 456 套",
-    building: "Barratt London 开发的新建住宅社区，约 456 套，底层是六个小商铺，单个 637 到 1,311 尺，都是毛坯交付。",
-    district: "New Malden 和 Motspur Park 是伦敦西南外围的郊区家庭区，以独栋和半独栋住宅为主，韩国社区很大。Motspur Park 和 New Malden 火车站都在附近。",
-    fit: ["新社区，楼上就是住宅"],
-    gaps: ["要问能不能打通 3–5 个单元", "离西区较远"],
-    imgs: ["sterling_1.jpg", "sterling_2.jpg"], src: "LoopNet / Rightmove"
-  },
-  {
-    key: "stewarts", tier: "B", excluded: "团队标红排除（区域）", west: false,
-    name: "7 Stewart's Place", sub: "",
-    area: "Brixton", pc: "SW2 5DA", borough: "Lambeth",
-    lat: 51.454216, lng: -0.123154,
-    size: "4 个单元，1,033–1,249（合计 4,532）", sizeNum: 4532, floors: "地面层，四个单元",
-    rent: "约 £20 / sq ft（单元 £20,660–£24,980 / 年）", rentPa: 90640, psf: 20.00,
-    cond: "Shell & core", avail: "现在", use: "Class E",
-    resi: "新建四层住宅综合楼",
-    building: "新建的四层综合楼，底层四个商铺，其中两个直接临 Stewart's Place 街面，楼上是住宅。",
-    district: "Brixton 在伦敦南部，人口密集、多元，Acre Lane 一带以住宅为主。Brixton 站（Victoria 线）和火车站在步行范围内。",
-    fit: ["单价低", "新楼，楼上是住宅"],
-    gaps: ["要问四个单元能不能打通", "不在西区"],
-    imgs: ["stewarts_1.jpg", "stewarts_2.jpg"], src: "LoopNet / Rightmove"
-  }
 ];
 
-// 展示顺序（Tom 2026-11-22 调整）
 window.ORDER = ["civic", "courthouse", "embassy", "newunion", "dolphin", "fortune", "fulton", "burntoak", "chiswick", "kingsrd", "jasmine", "finchley", "sulivan", "york58", "kingst"];
 
-// 12 月 12 日状态更新（存档时补充）
 window.UPDATES = {
   civic:      ["只做餐饮", "业主只考虑餐饮（food & beverage）租户，儿童乐园不在考虑范围。楼盘仍在挂：Unit 1 4,047，租金面议，大楼预计 2026 年 Q3 竣工。"],
   courthouse: ["在市场 · 可能已有意向租户", "LoopNet 仍在挂 4,702，租金面议。17、19 号据了解都在和其他租户洽谈。"],
@@ -425,7 +252,6 @@ window.UPDATES = {
   finchley:   ["在市场", "仍在挂：4,650，£100,000 / 年，毛坯。"]
 };
 
-// 12 月 12 日：把最新状态写进房源字段（卡片标签、租金、面积、可入住）
 (function(){
   const U = {
     civic:      { inactive:"只做餐饮", avail:"大楼预计 2026 年 Q3 竣工" },
