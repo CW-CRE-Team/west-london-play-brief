@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>儿童乐园选址 · 11 月清单（存档） | Charles William</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+/* 布局：顶栏 + 筛选条 → 左侧房源卡片网格 / 右侧固定地图；点击卡片从右侧滑出详情面板 */
+:root{
+  --bg:#f3f5f4; --surface:#ffffff; --ink:#16201c; --muted:#6b7772; --line:#e4e9e6;
+  --brand:#0e6b55; --brand-ink:#ffffff; --brand-soft:#e4f2ed;
+  --gold:#b08a2e; --warn:#b4711a; --warn-soft:#fbf0de;
+  --shadow:0 1px 2px rgba(16,32,28,.06),0 6px 20px rgba(16,32,28,.06);
+  --font:"Plus Jakarta Sans","Noto Sans SC",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  --top:64px; --bar:60px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1412; --surface:#171d1a; --ink:#e7ece9; --muted:#97a39e; --line:#26302c;
+  --brand:#3fb592; --brand-ink:#06140f; --brand-soft:#16312a; --warn:#e2a64f; --warn-soft:#33281a;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25); color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0f1412; --surface:#171d1a; --ink:#e7ece9; --muted:#97a39e; --line:#26302c;
+  --brand:#3fb592; --brand-ink:#06140f; --brand-soft:#16312a; --warn:#e2a64f; --warn-soft:#33281a;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25); color-scheme:dark;}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 var(--font);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+img{max-width:100%;display:block}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:1200;height:var(--top);background:var(--surface);border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:20px;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.top .logo{height:42px;width:auto}
+.top .title{font-weight:700;font-size:15px;line-height:1.25}
+.top .title small{display:block;font-weight:500;font-size:12px;color:var(--muted)}
+.seg{margin-left:auto;display:flex;gap:4px;background:var(--bg);padding:4px;border-radius:999px}
+.seg button{border:0;background:transparent;padding:7px 16px;border-radius:999px;font-weight:600;font-size:13px;color:var(--muted);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink)}
+
+/* filter bar */
+.bar{position:sticky;top:var(--top);z-index:1100;background:var(--surface);border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:10px;height:var(--bar);padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));overflow-x:auto;scrollbar-width:none}
+.search{flex:1 1 280px;min-width:200px;max-width:440px;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:0 12px;height:40px;background:var(--surface)}
+.search svg{flex:none;color:var(--muted)}
+.search input{border:0;outline:0;background:transparent;width:100%;height:100%}
+.sel{position:relative;flex:none}
+.sel select{appearance:none;-webkit-appearance:none;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:0 34px 0 14px;font-weight:500;font-size:13px;cursor:pointer}
+.sel::after{content:"";position:absolute;right:14px;top:50%;width:6px;height:6px;border-right:1.6px solid var(--muted);border-bottom:1.6px solid var(--muted);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+
+/* split layout */
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:calc(100vh - var(--top) - var(--bar))}
+.list{padding:20px max(20px,env(safe-area-inset-left,0px)) 40px;min-width:0}
+.list-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:4px}
+.list-head h1{font-size:18px;font-weight:700;margin:0}
+.list-head h1 b{color:var(--brand)}
+.list-head .n{color:var(--muted);font-size:13px}
+.intro{color:var(--muted);font-size:13px;margin:4px 0 16px;max-width:72ch}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:12px;color:var(--muted)}
+.stat b{display:block;color:var(--ink);font-size:15px;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.empty{grid-column:1/-1;background:var(--surface);border-radius:14px;padding:30px;text-align:center;color:var(--muted)}
+
+.card{background:var(--surface);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;cursor:pointer;border:1.5px solid transparent;transition:border-color .15s,transform .15s;display:flex;flex-direction:column;text-align:left;padding:0}
+.card:hover,.card.hl{border-color:var(--brand)}
+.card.off .thumb img{filter:grayscale(1);opacity:.5}.card.off .cbody{opacity:.5}
+.thumb .offtag{position:absolute;top:10px;right:10px;font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;background:#6b6b6b;color:#fff}
+.pp.off{opacity:.5;filter:grayscale(1)}
+.dt tbody tr.off td{opacity:.45}
+.offtag2{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#6b6b6b;color:#fff;vertical-align:middle}
+.dt tbody tr.off td img{filter:grayscale(1)}
+.thumb .chosentag{position:absolute;top:10px;right:10px;font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;background:#0E6B55;color:#fff}
+.card.chosen{outline:3px solid #0E6B55;outline-offset:-3px}
+.pp.chosen{background:#0E6B55;color:#fff}
+.sttag{position:absolute;top:10px;right:10px;font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;background:#FFF6E0;color:#6B4E00}
+.sttag2{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#FFF6E0;color:#6B4E00;vertical-align:middle}
+.chosentag2{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#0E6B55;color:#fff;vertical-align:middle}
+.card:hover{transform:translateY(-2px)}
+.thumb{position:relative;aspect-ratio:16/10;background:var(--line);overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb .no{position:absolute;top:10px;left:10px;background:var(--surface);color:var(--ink);font-weight:800;font-size:12px;min-width:26px;height:26px;border-radius:999px;display:grid;place-items:center;padding:0 7px;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.thumb .tier{position:absolute;top:10px;right:10px;font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;background:var(--brand);color:var(--brand-ink)}
+.thumb .tier.B{background:var(--surface);color:var(--warn)}
+.thumb .mapnote{position:absolute;bottom:8px;left:10px;font-size:10px;color:#fff;background:rgba(0,0,0,.5);padding:2px 7px;border-radius:4px}
+.cbody{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.crow{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.cname{font-weight:700;font-size:15px;line-height:1.3;min-width:0}
+.price{flex:none;font-weight:800;color:var(--brand);font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.price small{font-weight:600;font-size:11px;color:var(--muted)}
+.price.poa{color:var(--muted);font-size:13px;font-weight:700}
+.cloc{color:var(--muted);font-size:12px;line-height:1.4}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:auto;padding-top:8px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.meta span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.meta svg{flex:none}
+.west{color:var(--brand);font-weight:600}
+
+/* map */
+.mapcol{position:sticky;top:calc(var(--top) + var(--bar));height:calc(100vh - var(--top) - var(--bar));padding:16px max(16px,env(safe-area-inset-right,0px)) 16px 0}
+#map{height:100%;border-radius:16px;overflow:hidden;box-shadow:var(--shadow);background:var(--line)}
+.map-ctl{position:absolute;top:28px;right:calc(max(16px,env(safe-area-inset-right,0px)) + 12px);z-index:600;display:flex;gap:6px}
+.map-ctl button{border:0;background:var(--surface);box-shadow:var(--shadow);border-radius:999px;padding:7px 13px;font-size:12px;font-weight:600;cursor:pointer}
+.map-ctl button[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink)}
+.map-credit{position:absolute;bottom:22px;left:12px;z-index:600;font-size:10px;color:var(--muted)}
+.pp{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;background:#fff;color:#16201c;font:700 12px/1 var(--font);padding:6px 9px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.25);transform:translate(-50%,-50%);border:1.5px solid #fff;transition:transform .12s}
+.pp i{font-style:normal;background:#0e6b55;color:#fff;border-radius:999px;min-width:18px;height:18px;display:grid;place-items:center;font-size:10px;padding:0 4px}
+.pp.B i{background:#b4711a}
+.pp.on{background:#0e6b55;color:#fff;border-color:#0e6b55;transform:translate(-50%,-50%) scale(1.12);z-index:1000}
+.pp.on i{background:#fff;color:#0e6b55}
+.leaflet-div-icon{background:none;border:0}
+.leaflet-container{font-family:var(--font)}
+.leaflet-tile-pane{filter:saturate(.35) brightness(1.03)}
+:root[data-theme="dark"] .leaflet-tile-pane{filter:saturate(.2) brightness(.65) contrast(1.1)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .leaflet-tile-pane{filter:saturate(.2) brightness(.65) contrast(1.1)}}
+
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(10,20,16,.35);z-index:1300;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(620px,100%);background:var(--surface);z-index:1400;transform:translateX(102%);transition:transform .25s ease;display:flex;flex-direction:column;box-shadow:-10px 0 40px rgba(0,0,0,.18)}
+.drawer.open{transform:none}
+.d-head{display:flex;align-items:center;gap:10px;padding:14px 18px;padding-top:calc(14px + env(safe-area-inset-top,0px));border-bottom:1px solid var(--line)}
+.d-head .x{margin-left:auto;border:0;background:var(--bg);width:36px;height:36px;border-radius:999px;cursor:pointer;font-size:18px;line-height:1}
+.d-head .nav{border:1px solid var(--line);background:var(--surface);height:32px;padding:0 12px;border-radius:999px;cursor:pointer;font-size:12px;font-weight:600}
+.d-scroll{overflow-y:auto;flex:1;padding-bottom:calc(30px + env(safe-area-inset-bottom,0px))}
+.gal{position:relative;aspect-ratio:16/10;background:var(--line)}
+.gal img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s}
+.gal img.on{opacity:1}
+.gal .arr{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:999px;border:0;background:rgba(255,255,255,.9);color:#16201c;cursor:pointer;font-size:16px;z-index:2;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.gal .prev{left:12px}.gal .next{right:12px}
+.gal .cnt{position:absolute;bottom:12px;right:12px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;padding:3px 9px;border-radius:999px;z-index:2}
+.gal .src{position:absolute;bottom:12px;left:12px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;padding:3px 9px;border-radius:999px;z-index:2}
+.d-pad{padding:18px 22px}
+.d-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.pill{font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--brand-soft);color:var(--brand)}
+.pill.B{background:var(--warn-soft);color:var(--warn)}
+.d-title{font-size:24px;font-weight:800;margin:0;line-height:1.25;text-wrap:balance}
+.d-loc{color:var(--muted);margin:4px 0 0}
+.d-price{margin-top:12px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.d-price b{font-size:22px;color:var(--brand);font-weight:800}
+.d-price span{color:var(--muted);font-size:13px}
+.kgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.k{background:var(--bg);border-radius:12px;padding:10px 12px;min-width:0}
+.k dt{font-size:11px;color:var(--muted);margin-bottom:2px}
+.k dd{margin:0;font-weight:600;font-size:13px;line-height:1.45}
+.k.w2{grid-column:span 2}.k.w3{grid-column:1/-1}
+.sec{border-top:1px solid var(--line);padding:18px 22px}
+.sec h3{font-size:13px;font-weight:700;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.sec h3::before{content:"";width:4px;height:14px;border-radius:2px;background:var(--brand)}
+.sec p{margin:0;color:var(--ink);line-height:1.8}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.two ul{margin:0;padding-left:18px;line-height:1.8}
+.sec.ask h3::before{background:var(--warn)}
+
+.foot{display:flex;align-items:center;gap:12px;margin-top:28px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+.foot img{height:44px;width:auto}
+
+/* mobile */
+/* dashboard */
+body.view-dash .split{display:none}
+body.view-map .dash{display:none}
+.dash{padding:20px max(20px,env(safe-area-inset-left,0px)) 40px;padding-right:max(20px,env(safe-area-inset-right,0px));max-width:1500px;margin:0 auto}
+.dash-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:16px}
+.dash-head h1{margin:0;font-size:22px;font-weight:800}
+.dash-head p{margin:2px 0 0;color:var(--muted);font-size:13px;max-width:80ch}
+.kpis{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}
+.kpi{background:var(--surface);border-radius:14px;box-shadow:var(--shadow);padding:18px 14px;text-align:center;min-width:0}
+.kpi b{display:block;font-size:28px;font-weight:800;color:var(--brand);line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi span{display:block;margin-top:4px;font-size:12px;color:var(--muted);font-style:italic}
+.charts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1.15fr);gap:14px;margin-top:14px}
+.panel{background:var(--surface);border-radius:14px;box-shadow:var(--shadow);padding:16px 18px;min-width:0}
+.panel h2{margin:0;font-size:15px;font-weight:700}
+.panel .sub{font-size:12px;color:var(--muted);font-style:italic;margin:0 0 10px}
+.donut-wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.donut-wrap svg{flex:none}
+.lg{display:grid;gap:6px;font-size:12px;min-width:0}
+.lg div{display:flex;align-items:center;gap:8px}
+.lg i{width:10px;height:10px;border-radius:3px;flex:none}
+.lg b{font-variant-numeric:tabular-nums}
+.bars{display:grid;gap:9px;margin-top:4px}
+.br{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);align-items:center;gap:10px;cursor:pointer;font-size:12px}
+.br .lab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.br .trk{background:var(--bg);border-radius:6px;height:26px;position:relative}
+.br .fill{position:absolute;inset:0 auto 0 0;background:var(--brand);border-radius:6px;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;color:var(--brand-ink);font-weight:700;font-size:11px;min-width:max-content;font-variant-numeric:tabular-nums}
+.br:hover .fill{filter:brightness(1.1)}
+.tpanel{margin-top:14px;padding:0;overflow:hidden}
+.tpanel .ph{padding:14px 18px 6px}
+.tscroll{overflow-x:auto}
+.dt{width:100%;min-width:1100px;border-collapse:collapse;font-size:13px}
+.dt th{position:sticky;top:0;background:var(--surface);text-align:left;font-weight:600;color:var(--muted);font-size:12px;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.dt td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.dt tbody tr{cursor:pointer}
+.dt tbody tr:hover td{background:var(--brand-soft)}
+.dt img{width:84px;height:56px;object-fit:cover;border-radius:8px}
+.dt .nm{font-weight:700}
+.dt .sm{color:var(--muted);font-size:12px}
+.dt .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.dt .hot{background:var(--brand-soft);color:var(--brand);font-weight:700;text-align:center;border-radius:6px;padding:3px 6px;display:inline-block}
+.dt .chip{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--brand-soft);color:var(--brand);white-space:nowrap}
+.dt .chip.B{background:var(--warn-soft);color:var(--warn)}
+@media (max-width:1200px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.charts{grid-template-columns:1fr 1fr}.charts .panel:first-child{grid-column:1/-1}}
+@media (max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.charts{grid-template-columns:1fr}.kpi b{font-size:24px}}
+
+@media (max-width:900px){
+  .split{grid-template-columns:1fr}
+  .mapcol{position:relative;top:auto;height:380px;padding:12px max(16px,env(safe-area-inset-left,0px)) 0;order:-1}
+  .map-ctl{top:24px;right:28px}
+  .list{padding-top:16px}
+}
+.seg button{white-space:nowrap}
+.arch{margin-left:10px;white-space:nowrap;font-weight:600;font-size:13px;color:var(--brand);text-decoration:none;border:1px solid var(--brand);padding:6px 14px;border-radius:999px}
+.arch:hover{background:var(--brand);color:var(--brand-ink)}
+.archnote{background:#FFF6E0;color:#6B4E00;font-size:13px;padding:8px 20px;border-bottom:1px solid #F0E0B0}
+.sec.upd{background:#FFF6E0;border-radius:10px;padding:12px 14px}
+@media (max-width:700px){.arch{padding:6px 10px;font-size:12px}}
+@media (max-width:560px){
+  .grid{grid-template-columns:1fr}
+  .top{gap:10px}
+  .top .logo{height:34px}
+  .top .title{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .top .title small{display:none}
+  .seg button{padding:7px 11px}
+  .kpis .kpi:last-child{grid-column:1/-1}
+  .kgrid{grid-template-columns:1fr 1fr}
+  .two{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){.drawer,.scrim,.card,.gal img{transition:none}}
+.dmap{height:260px;border-radius:12px;overflow:hidden;border:1px solid var(--line,#ddd)}
+.sec.upd h3,.sec.upd p{color:#3D2E00}
+.sec.upd h3::before{background:#B07D00}
+:root[data-theme="dark"] .sec.upd{background:#3A3122}
+:root[data-theme="dark"] .sec.upd h3,:root[data-theme="dark"] .sec.upd p{color:#F6E7C1}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sec.upd{background:#3A3122}:root:not([data-theme="light"]) .sec.upd h3,:root:not([data-theme="light"]) .sec.upd p{color:#F6E7C1}:root:not([data-theme="light"]) .archnote{background:#3A3122;color:#F6E7C1;border-color:#5A4A2A}}
+:root[data-theme="dark"] .archnote{background:#3A3122;color:#F6E7C1;border-color:#5A4A2A}
+</style>
+</head>
+<body class="view-dash">
+
+<header class="top">
+  <img class="logo" src="img/logo.png" alt="Charles William London Property Investment" width="65" height="42">
+  <div class="title">儿童乐园选址 · 11 月清单（存档）<small>西伦敦住宅楼底商 · 2026 年 11 月 · 12 月 12 日更新状态</small></div>
+  <div class="seg" role="group" aria-label="视图">
+    <button type="button" data-view="dash" aria-pressed="true">概览</button>
+    <button type="button" data-view="map" aria-pressed="false">地图选铺</button>
+  </div>
+  <a class="arch" href="../">← 12 月新清单</a>
+</header>
+<div class="archnote">这是 2026 年 11 月发给客户的清单存档，已按 12 月 12 日的核查更新：卡片标签是最新状态，租金、面积等有变化的已改；灰色是 11 月客户未入选或已不推进的。每个房源详情里有“12 月 12 日更新”说明。</div>
+
+<div class="bar" role="search">
+  <label class="search">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="搜索房源、区域或邮编" aria-label="搜索房源、区域或邮编">
+  </label>
+  <div class="sel" hidden><select id="fTier" aria-label="推荐程度"><option value="">全部推荐程度</option><option value="A">重点推荐</option><option value="B">可考虑</option></select></div>
+  <div class="sel"><select id="fWest" aria-label="区域"><option value="">全部区域</option><option value="1">只看西区</option></select></div>
+  <div class="sel"><select id="fSize" aria-label="面积"><option value="">全部面积</option><option value="0-5000">5,000 尺以下</option><option value="5000-8000">5,000–8,000 尺</option><option value="8000-99999">8,000 尺以上</option></select></div>
+  <div class="sel"><select id="fRent" aria-label="租金"><option value="">全部租金</option><option value="known">有公开租金</option><option value="poa">面议</option></select></div>
+  <div class="sel"><select id="sort" aria-label="排序"><option value="no">默认顺序</option><option value="size-desc">面积从大到小</option><option value="size-asc">面积从小到大</option><option value="psf-asc">单价从低到高</option><option value="psf-desc">单价从高到低</option></select></div>
+</div>
+
+<section class="dash" aria-label="概览">
+  <div class="dash-head">
+    <div><h1>符合的铺位：<span style="color:var(--brand)">推荐铺位</span></h1><p>西伦敦及周边、住宅项目下方的地面层底商，面积约 3,000–10,000 sq ft。点击任意房源查看照片、楼宇介绍和区域特点。</p></div>
+  </div>
+  <div class="kpis" id="kpis" hidden></div>
+  <div class="charts" hidden>
+    <div class="panel"><h2>面积分布</h2><p class="sub">按可租面积分段（sq ft）</p><div class="donut-wrap" id="donut"></div></div>
+    <div class="panel"><h2>面积最大 Top 5</h2><p class="sub">单个可整租面积</p><div class="bars" id="barSize"></div></div>
+    <div class="panel"><h2>单价最低 Top 5</h2><p class="sub">有公开报价的铺位，£ / sq ft / 年</p><div class="bars" id="barPsf"></div></div>
+  </div>
+  <div class="panel tpanel">
+    <div class="ph"><h2>全部铺位</h2><p class="sub" id="tcount"></p></div>
+    <div class="tscroll"><table class="dt"><thead><tr><th>#</th><th>图片</th><th>房源</th><th>区域</th><th>面积 sq ft</th><th>楼层</th><th>租金 / 年</th><th>£ / sq ft</th><th>住宅关系</th><th>可入住</th></tr></thead><tbody id="dtBody"></tbody></table></div>
+  </div>
+  <div class="foot"><img src="img/logo.png" alt="Charles William London Property Investment"><div>由 Charles William 商业部整理。租金为挂牌报价，不含 VAT、服务费和营业税，以业主最新确认为准。</div></div>
+</section>
+
+<div class="split">
+  <main class="list">
+    <div class="list-head"><h1>符合的铺位：<b>推荐铺位</b></h1><span class="n" id="count"></span></div>
+    <p class="intro">西伦敦及周边、住宅项目下方的地面层底商，面积约 3,000–10,000 sq ft。点击任意房源查看照片、楼宇介绍和区域特点。</p>
+    <div class="stats" id="stats" hidden></div>
+    <div class="grid" id="grid"></div>
+    <div class="foot"><img src="img/logo.png" alt="Charles William London Property Investment"><div>由 Charles William 商业部整理。租金为挂牌报价，不含 VAT、服务费和营业税，以业主最新确认为准。</div></div>
+  </main>
+  <aside class="mapcol">
+    <div id="map" role="region" aria-label="房源地图"></div>
+    <div class="map-ctl"><button type="button" id="fitBtn">显示全部</button></div>
+  </aside>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true" aria-label="房源详情" role="dialog">
+  <div class="d-head">
+    <button class="nav" type="button" id="dPrev">← 上一个</button>
+    <button class="nav" type="button" id="dNext">下一个 →</button>
+    <button class="x" type="button" id="dClose" aria-label="关闭">×</button>
+  </div>
+  <div class="d-scroll" id="dBody"></div>
+</aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="IMG"&&!t.dataset.retry){t.dataset.retry="1";var u=t.getAttribute("src");setTimeout(function(){t.src=u+(u.indexOf("?")<0?"?":"&")+"retry=1";},900);}},true);</script>
+<script src="data.js?v=20261212c"></script>
+<script>
+(function(){
+  const T=window.TIERS, data=window.LISTINGS.filter(d=>!d.excluded).map((d,i)=>Object.assign({_i:i},d)).sort((a,b)=>{const O=window.ORDER||[],x=O.indexOf(a.key),y=O.indexOf(b.key);return (x<0?999:x)-(y<0?999:y)||a._i-b._i;}).map((d,i)=>Object.assign(d,{no:i+1})).sort((a,b)=>(!!a.inactive)-(!!b.inactive)||(!!b.chosen)-(!!a.chosen)||a.no-b.no);
+  const file=x=>String(x).split('|')[0], cap=x=>String(x).split('|')[1]||'';
+  const $=s=>document.querySelector(s);
+  const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const ic={
+    area:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+    floor:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg>',
+    cal:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+    home:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 11 9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>'
+  };
+  const k=n=>'£'+(n>=1000?Math.round(n/1000)+'k':n);
+  const priceShort=d=>d.rentPa?`${k(d.rentPa)}<small> /年</small>`:'面议';
+  const short=s=>String(s).split(/[（(，,]/)[0].trim();
+  const isMap=d=>/_map\.jpg$/.test(file(d.imgs[0]));
+
+  // filters
+  let list=[], current=null;
+  function apply(){
+    const q=$('#q').value.trim().toLowerCase(), t=$('#fTier').value, w=$('#fWest').value, sz=$('#fSize').value, r=$('#fRent').value, so=$('#sort').value;
+    list=data.filter(d=>{
+      if(t&&d.tier!==t) return false;
+      if(w&&!d.west) return false;
+      if(sz){const [a,b]=sz.split('-').map(Number); if(d.sizeNum<a||d.sizeNum>=b) return false;}
+      if(r==='known'&&!d.rentPa) return false;
+      if(r==='poa'&&d.rentPa) return false;
+      if(q&&!(d.name+d.sub+d.area+d.pc+d.borough).toLowerCase().includes(q)) return false;
+      return true;
+    });
+    const nz=(x,hi)=>x==null?(hi?-Infinity:Infinity):x;
+    if(so==='size-desc') list.sort((a,b)=>b.sizeNum-a.sizeNum);
+    if(so==='size-asc') list.sort((a,b)=>a.sizeNum-b.sizeNum);
+    if(so==='psf-asc') list.sort((a,b)=>nz(a.psf)-nz(b.psf));
+    if(so==='psf-desc') list.sort((a,b)=>nz(b.psf,1)-nz(a.psf,1));
+    list.sort((a,b)=>(!!a.inactive)-(!!b.inactive)||(!!b.chosen)-(!!a.chosen));
+    render(); syncMarkers();
+  }
+  ['q','fTier','fWest','fSize','fRent','sort'].forEach(id=>$('#'+id).addEventListener(id==='q'?'input':'change',apply));
+
+  function render(){
+    $('#count').textContent=`共 ${list.length} 个铺位`;
+    const ps=list.filter(d=>d.psf).map(d=>d.psf).sort((a,b)=>a-b);
+    const med=ps.length?(ps.length%2?ps[(ps.length-1)/2]:(ps[ps.length/2-1]+ps[ps.length/2])/2):null;
+    $('#stats').innerHTML=[
+      ['重点推荐',list.filter(d=>d.tier==='A').length+' 个'],
+      ['西区',list.filter(d=>d.west).length+' 个'],
+      ['单价中位数',med?'£'+med.toFixed(2)+' / sq ft':'—'],
+      ['单价范围',ps.length?'£'+ps[0].toFixed(2)+'–'+ps[ps.length-1].toFixed(2):'—']
+    ].map(([a,b])=>`<div class="stat">${a}<b>${b}</b></div>`).join('');
+    $('#grid').innerHTML=list.length?list.map(d=>`
+      <button type="button" class="card${d.inactive?' off':''}${d.chosen?' chosen':''}" data-k="${d.key}">
+        <div class="thumb"><img src="img/${file(d.imgs[0])}" alt="" loading="lazy"><span class="no">${d.no}</span>${d.inactive?`<span class="offtag">${esc(d.inactive)}</span>`:''}${d.chosen?`<span class="chosentag">${esc(d.chosen)}</span>`:''}${d.st?`<span class="sttag">${esc(d.st)}</span>`:''}${isMap(d)?'<span class="mapnote">位置图</span>':''}</div>
+        <div class="cbody">
+          <div class="crow"><div class="cname">${esc(d.name)}</div><div class="price ${d.rentPa?'':'poa'}">${priceShort(d)}</div></div>
+          <div class="cloc">${esc(d.area)} · ${esc(d.pc)}${d.west?' · <span class="west">西区</span>':''}</div>
+          <div class="meta"><span>${ic.area}${esc(short(d.size))} sq ft</span><span>${ic.floor}${esc(short(d.floors))}</span><span>${ic.cal}${esc(short(d.avail))}</span></div>
+        </div>
+      </button>`).join(''):'<div class="empty">没有符合条件的铺位，试试放宽筛选条件。</div>';
+    $('#grid').querySelectorAll('.card').forEach(c=>{
+      c.addEventListener('click',()=>open(c.dataset.k));
+      c.addEventListener('mouseenter',()=>hl(c.dataset.k,true));
+      c.addEventListener('mouseleave',()=>hl(c.dataset.k,false));
+    });
+  }
+
+  // map
+  let map=null, mk={};
+  if(window.L){
+    map=L.map('map',{zoomControl:true,scrollWheelZoom:true}).setView([51.5,-0.2],11);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+    map.zoomControl.setPosition('bottomright');
+    data.forEach(d=>{
+      const html=`<div class="pp${d.inactive?' off':''}${d.chosen?' chosen':''}" data-k="${d.key}"><i>${d.no}</i>${d.inactive?esc(d.inactive.split(' · ')[0]):d.st?esc(d.st.split(' · ')[0]):(d.rentPa?k(d.rentPa):'面议')}</div>`;
+      const m=L.marker([d.lat,d.lng],{icon:L.divIcon({html,className:'',iconSize:[0,0]}),title:d.name,keyboard:true});
+      m.on('click',()=>open(d.key));
+      m.on('mouseover',()=>hl(d.key,true)); m.on('mouseout',()=>hl(d.key,false));
+      mk[d.key]=m;
+    });
+    $('#fitBtn').addEventListener('click',fitAll);
+  } else { $('#map').innerHTML='<p style="padding:20px">地图加载失败，请刷新页面。</p>'; }
+  function fitAll(){ if(map&&list.length) map.fitBounds(L.latLngBounds(list.map(d=>[d.lat,d.lng])),{padding:[50,50]}); }
+  function syncMarkers(){ if(!map) return; const ks=new Set(list.map(d=>d.key)); data.forEach(d=>{ks.has(d.key)?mk[d.key].addTo(map):mk[d.key].remove()}); fitAll(); }
+  function hl(key,on){
+    document.querySelectorAll(`.pp[data-k="${key}"]`).forEach(e=>e.classList.toggle('on',on||current===key));
+    const c=document.querySelector(`.card[data-k="${key}"]`); if(c) c.classList.toggle('hl',on);
+    if(mk[key]) mk[key].setZIndexOffset(on?1000:0);
+  }
+
+  // drawer
+  function open(key){
+    const d=data.find(x=>x.key===key); if(!d) return;
+    const prev=current; current=key; if(prev) hl(prev,false); hl(key,true);
+    const imgs=d.imgs.map((s,i)=>`<img src="img/${file(s)}" alt="${esc(d.name)} 图片 ${i+1}" data-cap="${esc(cap(s)||(/_map\.jpg$/.test(file(s))?'位置图 · © OpenStreetMap':'图片：'+d.src))}" class="${i?'':'on'}">`).join('');
+    const multi=d.imgs.length>1;
+    $('#dBody').innerHTML=`
+      <div class="gal" id="gal">${imgs}${multi?'<button class="arr prev" type="button" aria-label="上一张">‹</button><button class="arr next" type="button" aria-label="下一张">›</button><span class="cnt">1 / '+d.imgs.length+'</span>':''}<span class="src" id="galCap">${esc(cap(d.imgs[0])||(isMap(d)?'位置图 · © OpenStreetMap':'图片：'+d.src))}</span></div>
+      <div class="d-pad">
+        <div class="d-tags"><span class="pill">#${d.no}</span>${d.inactive?`<span class="pill" style="background:#e6e6e6;color:#555">${esc(d.inactive)}</span>`:''}${d.chosen?`<span class="pill" style="background:#0E6B55;color:#fff">${esc(d.chosen)}</span>`:''}${d.st?`<span class="pill" style="background:#FFF6E0;color:#6B4E00">${esc(d.st)}</span>`:''}${d.west?'<span class="pill">西区</span>':''}</div>
+        <h2 class="d-title">${esc(d.name)}</h2>
+        <p class="d-loc">${esc(d.sub?d.sub+' · ':'')}${esc(d.area)} · ${esc(d.pc)} · ${esc(d.borough)}</p>
+        <div class="d-price"><b>${d.rentPa?k(d.rentPa)+' / 年':'租金面议'}</b><span>${esc(d.rent)}${d.psf&&!/sq ft/.test(d.rent)?' · 约 £'+d.psf.toFixed(2)+' / sq ft':''}</span></div>
+        <dl class="kgrid">
+          <div class="k w2"><dt>面积 sq ft</dt><dd>${esc(d.size)}</dd></div>
+          <div class="k"><dt>可入住</dt><dd>${esc(d.avail)}</dd></div>
+          <div class="k"><dt>楼层</dt><dd>${esc(d.floors)}</dd></div>
+          <div class="k"><dt>用途</dt><dd>${esc(d.use)}</dd></div>
+          <div class="k"><dt>交付状态</dt><dd>${esc(d.cond)}</dd></div>
+          <div class="k w3"><dt>${ic.home.replace('width="14"','width="12"').replace('height="14"','height="12"')} 住宅关系</dt><dd>${esc(d.resi)}</dd></div>
+        </dl>
+      </div>
+      <div class="sec"><h3>楼宇介绍</h3><p>${esc(d.building)}</p></div>
+      <div class="sec"><h3>区域特点</h3><p>${esc(d.district)}</p></div>
+      ${(window.UPDATES||{})[d.key]?`<div class="sec upd"><h3>12 月 12 日更新 · ${esc(UPDATES[d.key][0])}</h3><p>${esc(UPDATES[d.key][1])}</p></div>`:''}
+      <div class="sec"><h3>位置</h3><div class="dmap" id="dmap" role="img" aria-label="${esc(d.name)} 位置地图"></div><p class="sm" style="margin-top:6px">${esc(d.pc)} · ${esc(d.borough)}${window.EG?" · 紫点为 Embassy Gardens":""}</p></div>
+`;
+    $('#dBody').scrollTop=0;
+    if(window.L&&document.getElementById('dmap')){ if(window._dm){window._dm.remove();window._dm=null;}
+      const dm=window._dm=L.map('dmap',{zoomControl:true,scrollWheelZoom:false,attributionControl:true}).setView([d.lat,d.lng],15);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(dm);
+      L.circleMarker([d.lat,d.lng],{radius:10,color:'#fff',weight:3,fillColor:'#0E6B55',fillOpacity:1}).addTo(dm).bindTooltip(d.name,{permanent:true,direction:'top',offset:[0,-10]});
+      if(window.EG){L.circleMarker([EG.lat,EG.lng],{radius:7,color:'#fff',weight:2,fillColor:'#3C3489',fillOpacity:1}).addTo(dm).bindTooltip('Embassy Gardens',{direction:'top'});}
+      setTimeout(()=>dm.invalidateSize(),350);
+    }
+    if(multi){ let i=0; const ims=$('#gal').querySelectorAll('img'), cnt=$('#gal .cnt');
+      const go=n=>{i=(n+ims.length)%ims.length; ims.forEach((im,j)=>im.classList.toggle('on',j===i)); cnt.textContent=(i+1)+' / '+ims.length; $('#galCap').textContent=ims[i].dataset.cap;};
+      $('#gal .prev').onclick=()=>go(i-1); $('#gal .next').onclick=()=>go(i+1); }
+    $('#drawer').classList.add('open'); $('#drawer').setAttribute('aria-hidden','false'); $('#scrim').classList.add('open');
+    if(map&&mk[key]) map.panTo(mk[key].getLatLng(),{animate:true});
+    history.replaceState(null,'','#'+key);
+    $('#dClose').focus({preventScroll:true});
+  }
+  function close(){
+    $('#drawer').classList.remove('open'); $('#drawer').setAttribute('aria-hidden','true'); $('#scrim').classList.remove('open');
+    const k0=current; current=null; if(k0) hl(k0,false);
+    history.replaceState(null,'',location.pathname);
+  }
+  function step(n){ if(!current) return; const arr=list.length?list:data; let i=arr.findIndex(d=>d.key===current); i=(i+n+arr.length)%arr.length; open(arr[i].key); }
+  $('#dClose').onclick=close; $('#scrim').onclick=close;
+  $('#dPrev').onclick=()=>step(-1); $('#dNext').onclick=()=>step(1);
+  document.addEventListener('keydown',e=>{ if(!current) return; if(e.key==='Escape') close(); if(e.key==='ArrowRight') step(1); if(e.key==='ArrowLeft') step(-1); });
+
+  // dashboard
+  function renderDash(){
+    const n=list.length, ps=list.filter(d=>d.psf).map(d=>d.psf).sort((a,b)=>a-b), ss=list.map(d=>d.sizeNum).sort((a,b)=>a-b);
+    const med=a=>a.length?(a.length%2?a[(a.length-1)/2]:(a[a.length/2-1]+a[a.length/2])/2):null;
+    const now=list.filter(d=>/现在|30 天/.test(d.avail)).length;
+    const mp=med(ps), ms=med(ss);
+    $('#kpis').innerHTML=[
+      [n,'候选铺位'],[list.filter(d=>d.tier==='A').length,'重点推荐'],[list.filter(d=>d.west).length,'位于西区'],
+      [now,'现在可入住'],[ps.length,'有公开租金'],[mp?'£'+mp.toFixed(1):'—','单价中位 / sq ft'],[ms?Math.round(ms).toLocaleString('en-GB'):'—','面积中位 sq ft']
+    ].map(([a,b])=>`<div class="kpi"><b>${a}</b><span>${b}</span></div>`).join('');
+    // donut
+    const segs=[['3,000–4,000',0,4000,'#9fd3c2'],['4,000–6,000',4000,6000,'#3fa385'],['6,000–8,000',6000,8000,'#0e6b55'],['8,000 以上',8000,1e9,'#083f33']];
+    const cnt=segs.map(s=>list.filter(d=>d.sizeNum>=s[1]&&d.sizeNum<s[2]).length);
+    const R=52,C=2*Math.PI*R; let off=0;
+    const arcs=n?segs.map((s,i)=>{const len=cnt[i]/n*C; const el=`<circle r="${R}" cx="70" cy="70" fill="none" stroke="${s[3]}" stroke-width="22" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 70 70)"/>`; off+=len; return el;}).join(''):'';
+    $('#donut').innerHTML=`<svg width="140" height="140" viewBox="0 0 140 140" role="img" aria-label="面积分布"><circle r="${R}" cx="70" cy="70" fill="none" stroke="var(--line)" stroke-width="22"/>${arcs}<text x="70" y="68" text-anchor="middle" font-size="22" font-weight="800" fill="var(--ink)">${n}</text><text x="70" y="86" text-anchor="middle" font-size="10" fill="var(--muted)">个铺位</text></svg>
+      <div class="lg">${segs.map((s,i)=>`<div><i style="background:${s[3]}"></i>${s[0]}　<b>${cnt[i]}</b><span style="color:var(--muted)">（${n?Math.round(cnt[i]/n*100):0}%）</span></div>`).join('')}</div>`;
+    // bars
+    const bars=(el,arr,val,fmt)=>{ const mx=Math.max(...arr.map(val),1);
+      $(el).innerHTML=arr.length?arr.map(d=>`<div class="br" data-k="${d.key}" title="${esc(d.name)}"><span class="lab">${d.no}. ${esc(d.name)}</span><span class="trk"><span class="fill" style="width:${Math.max(val(d)/mx*100,18)}%">${fmt(d)}</span></span></div>`).join(''):'<p class="sub">没有符合条件的数据</p>';
+      $(el).querySelectorAll('.br').forEach(b=>b.onclick=()=>open(b.dataset.k)); };
+    bars('#barSize',list.slice().sort((a,b)=>b.sizeNum-a.sizeNum).slice(0,5),d=>d.sizeNum,d=>d.sizeNum.toLocaleString('en-GB'));
+    bars('#barPsf',list.filter(d=>d.psf).sort((a,b)=>a.psf-b.psf).slice(0,5),d=>1/d.psf,d=>'£'+d.psf.toFixed(2));
+    // table
+    $('#tcount').textContent=`${n} 个铺位 · 点击查看详情`;
+    $('#dtBody').innerHTML=list.map(d=>`<tr data-k="${d.key}" tabindex="0"${d.inactive?' class="off"':''}>
+      <td class="num"><b>${d.no}</b></td>
+      <td><img src="img/${file(d.imgs[0])}" alt="" loading="lazy"></td>
+      <td><div class="nm">${esc(d.name)}${d.inactive?` <span class="offtag2">${esc(d.inactive)}</span>`:''}${d.chosen?` <span class="chosentag2">${esc(d.chosen)}</span>`:''}${d.st?` <span class="sttag2">${esc(d.st)}</span>`:''}</div><div class="sm">${esc(d.sub)}</div></td>
+      <td>${esc(d.area)}<div class="sm">${esc(d.pc)}${d.west?' · 西区':''}</div></td>
+      <td class="num"><span class="hot">${d.sizeNum.toLocaleString('en-GB')}</span></td>
+      <td>${esc(short(d.floors))}</td>
+      <td class="num">${d.rentPa?'£'+d.rentPa.toLocaleString('en-GB'):'面议'}</td>
+      <td class="num">${d.psf?'£'+d.psf.toFixed(2):'—'}</td>
+      <td>${esc(d.resi)}</td>
+      <td>${esc(short(d.avail))}</td>
+      </tr>`).join('');
+    $('#dtBody').querySelectorAll('tr').forEach(tr=>{tr.onclick=()=>open(tr.dataset.k); tr.onkeydown=e=>{if(e.key==='Enter')open(tr.dataset.k)};});
+  }
+  const _render=render; render=function(){_render(); renderDash();};
+
+  // view toggle
+  document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{
+    document.body.className='view-'+b.dataset.view;
+    document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    window.scrollTo(0,0);
+    if(map) setTimeout(()=>{map.invalidateSize();fitAll();},60);
+  }));
+
+  apply();
+  const h=location.hash.slice(1); if(h&&data.some(d=>d.key===h)) open(h);
+})();
+</script>
+</body>
+</html>
